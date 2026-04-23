@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  SUPERVISOR
+  OPERATOR
+}
+
+enum EventType {
+  LOGIN
+  LOADING_START
+  LOADING_END
+  HAUL_TO_DUMP
+  DUMP_START
+  DUMP_END
+  RETURN_TO_LOAD
+  MAINTENANCE_STOP
+  RESTROOM_STOP
+  OTHER_STOP
+}
+
+model User {
+  id           Int              @id @default(autoincrement())
+  name         String
+  login        String           @unique
+  passwordHash String
+  role         UserRole         @default(OPERATOR)
+  active       Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  events       OperationEvent[]
+}
+
+model EquipmentType {
+  id         Int         @id @default(autoincrement())
+  name       String      @unique
+  equipments Equipment[]
+}
+
+model Equipment {
+  id        Int              @id @default(autoincrement())
+  tag       String           @unique
+  name      String
+  active    Boolean          @default(true)
+  typeId    Int
+  type      EquipmentType    @relation(fields: [typeId], references: [id])
+  events    OperationEvent[]
+  createdAt DateTime         @default(now())
+}
+
+model StopReason {
+  id         Int      @id @default(autoincrement())
+  name       String
+  category   String
+  productive Boolean  @default(false)
+}
+
+model OperationEvent {
+  id          Int       @id @default(autoincrement())
+  uuid        String    @unique
+  eventType   EventType
+  eventTime   DateTime
+  notes       String?
+  latitude    Float?
+  longitude   Float?
+  syncStatus  String    @default("SYNCED")
+  deviceId    String?
+  createdAt   DateTime  @default(now())
+  syncedAt    DateTime?
+  equipmentId Int
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id])
+}

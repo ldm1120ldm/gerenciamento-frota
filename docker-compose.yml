@@ -1,0 +1,16 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16
+    container_name: mining_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: mining_db
+      POSTGRES_USER: mining_user
+      POSTGRES_PASSWORD: mining_pass
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:
